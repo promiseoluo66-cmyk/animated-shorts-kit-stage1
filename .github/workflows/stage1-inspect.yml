@@ -1,0 +1,86 @@
+name: Stage 1 - Toolkit Inspection (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage1-toolkit-inspection-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Verify archive and inspect toolkit source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated Stage 1 repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Verify uploaded ZIP against original checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="animated-shorts-kit.zip"
+          EXPECTED_SIZE="1590106"
+          EXPECTED_SHA256="a628b8b907eaaedd58e3652ff425e5228cd390c1021ae6ba386346c6539c31a8"
+          ACTUAL_SIZE="$(stat -c '%s' "$ARCHIVE")"
+          ACTUAL_SHA256="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
+          printf 'Archive: %s\nSize: %s\nSHA-256: %s\n' "$ARCHIVE" "$ACTUAL_SIZE" "$ACTUAL_SHA256"
+          test "$ACTUAL_SIZE" = "$EXPECTED_SIZE"
+          test "$ACTUAL_SHA256" = "$EXPECTED_SHA256"
+          unzip -t "$ARCHIVE"
+          mkdir -p "$RUNNER_TEMP/animated-shorts-kit"
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/animated-shorts-kit"
+          echo "ARCHIVE_VERIFICATION=PASS" >> "$GITHUB_ENV"
+
+      - name: Inspect runtime versions and package manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/animated-shorts-kit/animated-shorts-kit"
+          CODE="$ROOT/code"
+          {
+            echo "=== RUNNER ==="
+            date -u
+            uname -a
+            node --version
+            npm --version
+            if command -v ffmpeg >/dev/null 2>&1; then ffmpeg -version | head -n 2; else echo "FFMPEG=NOT_INSTALLED"; fi
+            if command -v google-chrome >/dev/null 2>&1; then google-chrome --version; else echo "GOOGLE_CHROME=NOT_INSTALLED"; fi
+            echo
+            echo "=== PACKAGE.JSON ==="
+            cat "$CODE/package.json"
+            echo
+            echo "=== LOCKFILES ==="
+            find "$CODE" -maxdepth 2 -type f \( -name 'package-lock.json' -o -name 'npm-shrinkwrap.json' -o -name 'pnpm-lock.yaml' -o -name 'yarn.lock' \) -print
+            echo
+            echo "=== TOP-LEVEL SOURCE FILES ==="
+            find "$CODE/src" -maxdepth 3 -type f | sort | head -n 250
+            echo
+            echo "=== ROOT COMPOSITION REGISTRY ==="
+            sed -n '1,260p' "$CODE/src/Root.tsx"
+            echo
+            echo "=== CHARACTER REGISTRY / ACTION TYPES ==="
+            for f in "$CODE/src/engine/chars/charparts.ts" "$CODE/src/engine/chars/rig.tsx"; do
+              if [ -f "$f" ]; then echo "--- $f"; grep -nE 'type Who|type ActName|LOOKS|SHAPES|PersonP|export' "$f" | head -n 220; fi
+            done
+            echo
+            echo "=== RICKS CLIPS SOURCE IDS ==="
+            grep -RInE 'goldman|grandma|youngman|youngwoman|shopper2|preacher|rancher|tiredWalk|lookSide|eureka' "$CODE/src/engine/chars" | head -n 240
+            echo
+            echo "=== REMOTION / RENDER REFERENCES ==="
+            grep -RInE 'remotion render|Composition|id=|width=|height=|fps=' "$CODE/src" "$CODE/package.json" | head -n 260
+          } | tee stage1-inspection.txt
+
+      - name: Upload inspection evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-toolkit-inspection
+          path: stage1-inspection.txt
+          if-no-files-found: error
+          retention-days: 14
