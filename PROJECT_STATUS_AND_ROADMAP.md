@@ -4,7 +4,7 @@
 **Test repository:** `promiseoluo66-cmyk/animated-shorts-kit-stage1`  
 **Main production repository:** `promiseoluo66-cmyk/amazing-facts-shorts`  
 **Last updated:** 2026-12-14  
-**Current milestone:** Stage 1 — isolated rendering proof  
+**Current milestone:** Stage 1 — isolated rendering proof (workflow committed on test branch; run pending)  
 **Budget:** $0
 
 ---
@@ -63,6 +63,11 @@ The repository is currently public. Files committed here are publicly accessible
 
 ### Stage 0 — audit and planning
 - Reviewed the main repository and the separate `docs/stickman-completion-roadmap` branch at a planning level.
+- Corrected the source inventory using the uploaded ZIP: the Ricks Clips character metadata lists 20 IDs, but the actual runtime `Who` type and `LOOKS`/`SHAPES` source currently implement only 13. Seven metadata entries are not currently implemented.
+- Corrected the expression count: `code/src/engine/chars/charparts.ts` declares 13 Ricks Clips expressions, not 16. `code/src/engine/chars/rig.tsx` declares 21 animation actions.
+- The ZIP includes `SKILL.md` (toolkit operating instructions) and `code/CODE_README.md` (code README). It does not contain root `README.md` or a separately named `MASTER_PROMPT.md`.
+- The `code/` project has `package.json` but no npm lockfile. Its package requests Remotion `^4.0.545`, React 18.3.1, Three.js 0.187.0 and TypeScript `^7.0.2`.
+- The Ricks Clips `01_example` timeline is 150 frames at 30 FPS (5 seconds), has placeholder narration words and no voice track; it is the appropriate short technical smoke test, not a complete Amazing Facts short.
 - Recorded a reuse strategy for the existing production components.
 - Identified the need to verify toolkit registries, package dependencies, render commands and Linux compatibility directly against the archive before relying on them.
 - Stage 0 decisions are documented in the conversation and prior audit report. Do not treat unverified toolkit claims as runtime test results.
@@ -73,7 +78,12 @@ The repository is currently public. Files committed here are publicly accessible
 - Uploaded the original archive to the repository root as `animated-shorts-kit.zip`.
 - Confirmed through GitHub repository contents that the ZIP is present on `main`.
 - GitHub reports the archive size as **1,590,106 bytes**.
-- The repository root currently contains the ZIP and the `.github` directory. The `.github/workflows` directory exists, but no Stage 1 workflow has yet been verified or run.
+- The Library original was materialized and passed `unzip -t` with no archive errors. Its SHA-256 is `a628b8b907eaaedd58e3652ff425e5228cd390c1021ae6ba386346c6539c31a8`.
+- The local Git blob hash of the original archive is `c535b13f8e87f667eee4cfe778440ee81803dbab`, exactly matching GitHub's blob SHA for the uploaded ZIP. This verifies that the uploaded Git object matches the Library original byte-for-byte.
+- The repository root contains the ZIP and `PROJECT_STATUS_AND_ROADMAP.md`.
+- A branch named `stage1/github-actions-render-proof` was created from `main`.
+- Added `.github/workflows/stage1-render-proof.yml` on that branch. It is manual-only (`workflow_dispatch`), uses `ubuntu-24.04`, Node 22, installs Linux/FFmpeg dependencies, extracts the ZIP, installs npm packages, ensures Remotion's pinned browser, runs the toolkit gates, renders the five-second 540×960 sample and checks MP4 metadata. It uploads render/log artifacts for seven days.
+- The workflow has not yet been dispatched; no GitHub Actions render result exists.
 
 Archive location: [`animated-shorts-kit.zip`](https://github.com/promiseoluo66-cmyk/animated-shorts-kit-stage1/blob/main/animated-shorts-kit.zip)
 
@@ -166,4 +176,4 @@ After each milestone, update this file with:
 - Pass/fail results and evidence.
 - Remaining blockers and next approved action.
 
-**Current status:** Stage 1 is approved and the toolkit ZIP is present in this test repository. Source verification and the first toolkit render are still pending.
+**Current status:** Stage 1 is approved. The uploaded ZIP is byte-for-byte verified against the Library original using GitHub's blob SHA; source inspection is complete. A manual-only workflow is committed to `stage1/github-actions-render-proof`. The workflow still needs to be manually dispatched and its actual render inspected.
