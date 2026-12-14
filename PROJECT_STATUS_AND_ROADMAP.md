@@ -64,7 +64,7 @@ The repository is currently public. Files committed here are publicly accessible
 ### Stage 0 — audit and planning
 - Reviewed the main repository and the separate `docs/stickman-completion-roadmap` branch at a planning level.
 - Corrected the source inventory using the uploaded ZIP: the Ricks Clips character metadata lists 20 IDs, but the actual runtime `Who` type and `LOOKS`/`SHAPES` source currently implement only 13. Seven metadata entries are not currently implemented.
-- Corrected the expression count: `code/src/engine/chars/charparts.ts` declares 13 Ricks Clips expressions, not 16. `code/src/engine/chars/rig.tsx` declares 21 animation actions.
+- Verified the expression count: `code/src/engine/chars/charparts.ts` declares 16 Ricks Clips expressions. `code/src/engine/chars/rig.tsx` declares 21 animation actions.
 - The ZIP includes `SKILL.md` (toolkit operating instructions) and `code/CODE_README.md` (code README). It does not contain root `README.md` or a separately named `MASTER_PROMPT.md`.
 - The `code/` project has `package.json` but no npm lockfile. Its package requests Remotion `^4.0.545`, React 18.3.1, Three.js 0.187.0 and TypeScript `^7.0.2`.
 - The Ricks Clips `01_example` timeline is 150 frames at 30 FPS (5 seconds), has placeholder narration words and no voice track; it is the appropriate short technical smoke test, not a complete Amazing Facts short.
