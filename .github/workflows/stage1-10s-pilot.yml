@@ -70,7 +70,7 @@ jobs:
           import re, sys
 
           root = Path(sys.argv[1])
-          pattern = re.compile(r'(durationInFrames\s*[:=]\s*\\{?\s*)150(\s*\\}?)')
+          pattern = re.compile(r'(durationInFrames\s*[:=]\s*\{?\s*)150(\s*\}?)')
           matches = []
           for path in root.rglob("*"):
               if path.suffix not in {".ts", ".tsx", ".js", ".jsx"}:
