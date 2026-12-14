@@ -19,12 +19,13 @@ jobs:
       - name: Check out test repository
         uses: actions/checkout@v4
 
+      - name: Extract verified toolkit archive
+        run: unzip -q animated-shorts-kit.zip -d .
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: animated-shorts-kit/code/package.json
 
       - name: Install Linux media and browser libraries
         run: |
