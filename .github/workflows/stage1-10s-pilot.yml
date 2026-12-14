@@ -53,7 +53,7 @@ jobs:
           EXPECTED_SHA256="a628b8b907eaaedd58e3652ff425e5228cd390c1021ae6ba386346c6539c31a8"
           ACTUAL_SIZE="$(stat -c '%s' "$ARCHIVE")"
           ACTUAL_SHA256="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
-          printf 'Archive size: %s bytes\\nArchive SHA-256: %s\\n' "$ACTUAL_SIZE" "$ACTUAL_SHA256"
+          printf 'Archive size: %s bytes\nArchive SHA-256: %s\n' "$ACTUAL_SIZE" "$ACTUAL_SHA256"
           test "$ACTUAL_SIZE" = "$EXPECTED_SIZE"
           test "$ACTUAL_SHA256" = "$EXPECTED_SHA256"
           unzip -t "$ARCHIVE"
@@ -70,7 +70,7 @@ jobs:
           import re, sys
 
           root = Path(sys.argv[1])
-          pattern = re.compile(r'(durationInFrames\\s*[:=]\\s*\\{?\\s*)150(\\s*\\}?)')
+          pattern = re.compile(r'(durationInFrames\s*[:=]\s*\\{?\s*)150(\s*\\}?)')
           matches = []
           for path in root.rglob("*"):
               if path.suffix not in {".ts", ".tsx", ".js", ".jsx"}:
@@ -81,7 +81,7 @@ jobs:
           if len(matches) != 1:
               print(f"FAIL: expected exactly one numeric 150-frame duration declaration; found {len(matches)}")
               for path, source, match in matches:
-                  line = source.count("\\n", 0, match.start()) + 1
+                  line = source.count("\n", 0, match.start()) + 1
                   print(f"candidate: {path}:{line}: {match.group(0)}")
               raise SystemExit(1)
           path, source, match = matches[0]
@@ -99,7 +99,7 @@ jobs:
           node --version
           npm --version
           ffmpeg -version | head -n 1
-          /usr/bin/time -f 'elapsed_seconds=%e\\nmax_rss_kb=%M' -o "$RUNNER_TEMP/npm-install-time.txt" npm install --no-audit --no-fund --no-progress
+          /usr/bin/time -f 'elapsed_seconds=%e\nmax_rss_kb=%M' -o "$RUNNER_TEMP/npm-install-time.txt" npm install --no-audit --no-fund --no-progress
           npm ls --depth=0 | tee "$RUNNER_TEMP/dependency-tree.txt"
           START="$(date +%s)"
           npx remotion browser ensure
@@ -118,7 +118,7 @@ jobs:
           set -euo pipefail
           cd "$CODE_DIR"
           mkdir -p out
-          /usr/bin/time -f 'elapsed_seconds=%e\\nmax_rss_kb=%M' -o "$RUNNER_TEMP/render-time.txt" env VIDEO=01_example npm run preview -- --frames=0-299 --concurrency=2
+          /usr/bin/time -f 'elapsed_seconds=%e\nmax_rss_kb=%M' -o "$RUNNER_TEMP/render-time.txt" env VIDEO=01_example npm run preview -- --frames=0-299 --concurrency=2
           test -s out/01_example_preview.mp4
           ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=codec_name,width,height,avg_frame_rate,nb_read_frames \
