@@ -73,7 +73,7 @@ The repository is currently public. Files committed here are publicly accessible
 - Uploaded the original archive to the repository root as `animated-shorts-kit.zip`.
 - Confirmed through GitHub repository contents that the ZIP is present on `main`.
 - GitHub reports the archive size as **1,590,106 bytes**.
-- The repository root currently contains the ZIP and the `.github` directory. The `.github/workflows` directory exists, but no Stage 1 workflow has yet been verified or run.
+- The repository contains the ZIP and manual-only Stage 1 workflows. The five-second workflow completed successfully on 2026-12-14 (evidence below). A separate 10-second pilot workflow has now been added but has not yet been dispatched.
 
 Archive location: [`animated-shorts-kit.zip`](https://github.com/promiseoluo66-cmyk/animated-shorts-kit-stage1/blob/main/animated-shorts-kit.zip)
 
