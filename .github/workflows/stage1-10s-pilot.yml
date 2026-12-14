@@ -8,9 +8,6 @@ on:
         type: boolean
         required: false
         default: false
-  push:
-    paths:
-      - ".github/workflows/stage1-10s-pilot.yml"
 
 permissions:
   contents: read
