@@ -61,35 +61,24 @@ jobs:
           unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/animated-shorts-kit"
           echo "CODE_DIR=$RUNNER_TEMP/animated-shorts-kit/animated-shorts-kit/code" >> "$GITHUB_ENV"
 
-      - name: Extend only the Preview composition from 150 to 300 frames
+      - name: Inspect the real Preview composition configuration
         shell: bash
         run: |
           set -euo pipefail
-          python3 - "$RUNNER_TEMP/animated-shorts-kit/animated-shorts-kit/code/src" <<'PY'
-          from pathlib import Path
-          import re, sys
-
-          root = Path(sys.argv[1])
-          pattern = re.compile(r'(durationInFrames\s*[:=]\s*\{?\s*)150(\s*\}?)')
-          matches = []
-          for path in root.rglob("*"):
-              if path.suffix not in {".ts", ".tsx", ".js", ".jsx"}:
-                  continue
-              source = path.read_text(encoding="utf-8")
-              for match in pattern.finditer(source):
-                  matches.append((path, source, match))
-          if len(matches) != 1:
-              print(f"FAIL: expected exactly one numeric 150-frame duration declaration; found {len(matches)}")
-              for path, source, match in matches:
-                  line = source.count("\n", 0, match.start()) + 1
-                  print(f"candidate: {path}:{line}: {match.group(0)}")
-              raise SystemExit(1)
-          path, source, match = matches[0]
-          updated = source[:match.start()] + match.group(1) + "300" + match.group(2) + source[match.end():]
-          path.write_text(updated, encoding="utf-8")
-          print(f"PASS: changed one extracted-source duration declaration: {path}")
-          print(f"PASS: duration is now 300 frames at 30 FPS (10 seconds)")
+          CODE="$RUNNER_TEMP/animated-shorts-kit/animated-shorts-kit/code"
+          echo "=== ROOT COMPOSITION REGISTRY ==="
+          sed -n '1,240p' "$CODE/src/Root.tsx"
+          echo "=== EXAMPLE VIDEO TIMELINE ==="
+          sed -n '1,260p' "$CODE/src/videos/01_example/timeline.ts"
+          echo "=== PACKAGE SCRIPTS ==="
+          python3 - "$CODE/package.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(json.dumps(p.get("scripts",{}),indent=2))
           PY
+          echo "=== ALL DURATION CONFIGURATION REFERENCES ==="
+          grep -RIn --include='*.ts' --include='*.tsx' 'durationInFrames\|calculateMetadata\|fps:' "$CODE/src" || true
+          echo "Inspection only: no toolkit source files modified."
 
       - name: Install toolkit dependencies and pinned Remotion browser
         shell: bash
